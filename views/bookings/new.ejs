@@ -1,0 +1,116 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <div>
+    <h1>Buat Booking Baru</h1>
+    <p class="subtitle">Jam operasional studio: 09:00 - 23:00 WIB (durasi 1 - 8 jam).</p>
+  </div>
+  <a href="/studios" class="btn btn-outline">Kembali ke Studio</a>
+</div>
+
+<div class="booking-layout">
+  <form action="/bookings/new" method="POST" class="card form-stack" id="bookingForm">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="form-group">
+      <label for="studio_id">Pilih Studio</label>
+      <select id="studio_id" name="studio_id" required>
+        <% studios.forEach((studio) => { %>
+          <option
+            value="<%= studio.id %>"
+            data-price="<%= studio.price_per_hour %>"
+            data-facilities="<%= studio.facilities || '' %>"
+            <%= Number(selectedStudioId) === Number(studio.id) ? 'selected' : '' %>>
+            <%= studio.name %> - <%= formatRupiah(studio.price_per_hour) %>/jam (Maks <%= studio.capacity %> org)
+          </option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="facilities-box" id="studioFacilitiesBox">
+      <div class="facilities-label">Alat yang sudah disediakan di ruangan ini:</div>
+      <ul class="facilities-tags" id="studioFacilitiesList"></ul>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="booking_date">Tanggal Booking</label>
+        <input type="date" id="booking_date" name="booking_date" min="<%= today %>" value="<%= today %>" required>
+      </div>
+
+      <div class="form-group">
+        <label for="start_time">Jam Mulai</label>
+        <select id="start_time" name="start_time" required>
+          <% for (let h = 9; h <= 22; h++) { 
+               const hh = String(h).padStart(2, '0') + ':00'; %>
+            <option value="<%= hh %>"><%= hh %></option>
+          <% } %>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="duration_hours">Durasi (Jam)</label>
+        <select id="duration_hours" name="duration_hours" required>
+          <% for (let d = 1; d <= 8; d++) { %>
+            <option value="<%= d %>"><%= d %> Jam</option>
+          <% } %>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Alat Tambahan (Opsional)</label>
+      <% if (equipments.length === 0) { %>
+        <p class="subtitle">Tidak ada alat tambahan tersedia.</p>
+      <% } else { %>
+        <div class="equipment-list">
+          <% equipments.forEach((eq) => { %>
+            <div class="equipment-item">
+              <div>
+                <strong><%= eq.name %></strong>
+                <div class="text-muted"><%= formatRupiah(eq.price_per_session) %> / sesi &middot; Stok: <%= eq.stock %></div>
+              </div>
+              <input
+                type="number"
+                class="eq-qty"
+                name="equipments[<%= eq.id %>]"
+                min="0"
+                max="<%= eq.stock %>"
+                value="0"
+                data-price="<%= eq.price_per_session %>"
+                <%= eq.stock === 0 ? 'disabled' : '' %>
+              >
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="price-summary">
+      <div>
+        <span>Estimasi Biaya Studio:</span>
+        <strong id="studioSubtotal">Rp 0</strong>
+      </div>
+      <div>
+        <span>Estimasi Biaya Alat:</span>
+        <strong id="equipmentSubtotal">Rp 0</strong>
+      </div>
+      <div class="total-row">
+        <span>Total Estimasi:</span>
+        <strong id="totalEstimate">Rp 0</strong>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">Konfirmasi Booking</button>
+  </form>
+
+  <aside class="card availability-card">
+    <h2>Jadwal Terpakai</h2>
+    <p class="subtitle">Slot waktu berstatus <em>pending</em> atau <em>confirmed</em> pada tanggal &amp; studio terpilih.</p>
+    <div id="availabilityList" class="availability-list">
+      <p class="text-muted">Memuat jadwal...</p>
+    </div>
+  </aside>
+</div>
+
+<script src="/js/booking.js"></script>
+<%- include('../partials/footer') %>

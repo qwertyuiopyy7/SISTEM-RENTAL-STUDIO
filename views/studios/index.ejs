@@ -1,0 +1,76 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <div>
+    <h1>Daftar Studio Musik</h1>
+    <p class="subtitle">Pilih studio yang sesuai dengan kebutuhan latihan atau rekaman Anda. Jam operasional: 09:00 - 23:00.</p>
+  </div>
+  <% if (currentUser && currentUser.role === 'customer') { %>
+    <a href="/bookings/new" class="btn btn-primary">+ Buat Booking</a>
+  <% } %>
+</div>
+
+<% if (studios.length === 0) { %>
+  <div class="card empty-state">
+    <p>Belum ada studio yang tersedia saat ini.</p>
+  </div>
+<% } else { %>
+  <div class="grid-cards">
+    <% studios.forEach((studio) => { %>
+      <article class="card studio-card">
+        <div class="studio-card-header">
+          <h2><%= studio.name %></h2>
+          <span class="badge badge-success">Aktif</span>
+        </div>
+        <p class="studio-desc"><%= studio.description || 'Studio musik siap pakai.' %></p>
+        <div class="studio-facilities">
+          <span class="facilities-label">Alat disediakan di ruangan:</span>
+          <% if (studio.facilities) { %>
+            <ul class="facilities-tags">
+              <% studio.facilities.split(',').map((item) => item.trim()).filter(Boolean).forEach((item) => { %>
+                <li><%= item %></li>
+              <% }) %>
+            </ul>
+          <% } else { %>
+            <p class="text-muted small">Belum ada rincian alat ruangan.</p>
+          <% } %>
+        </div>
+        <div class="studio-meta">
+          <span>Kapasitas: <strong><%= studio.capacity %> orang</strong></span>
+          <span class="price"><%= formatRupiah(studio.price_per_hour) %> <small>/ jam</small></span>
+        </div>
+        <% if (currentUser && currentUser.role === 'customer') { %>
+          <a href="/bookings/new?studio_id=<%= studio.id %>" class="btn btn-primary btn-block">Booking Studio Ini</a>
+        <% } %>
+      </article>
+    <% }) %>
+  </div>
+<% } %>
+
+<% if (equipments.length > 0) { %>
+  <section class="section-block">
+    <h2>Alat Tambahan Tersedia</h2>
+    <div class="card table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Nama Alat</th>
+            <th>Harga Sewa / Sesi</th>
+            <th>Stok Tersedia</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% equipments.forEach((eq) => { %>
+            <tr>
+              <td><%= eq.name %></td>
+              <td><%= formatRupiah(eq.price_per_session) %></td>
+              <td><%= eq.stock %> unit</td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% } %>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,50 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <div>
+    <h1>Kelola Alat Tambahan</h1>
+    <p class="subtitle">Atur daftar peralatan musik tambahan, harga sewa per sesi, dan stok.</p>
+  </div>
+  <a href="/admin/equipments/new" class="btn btn-primary">+ Tambah Alat</a>
+</div>
+
+<div class="card table-responsive">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nama Alat</th>
+        <th>Harga Sewa / Sesi</th>
+        <th>Stok</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (equipments.length === 0) { %>
+        <tr>
+          <td colspan="5" class="text-center text-muted">Belum ada data alat.</td>
+        </tr>
+      <% } else { %>
+        <% equipments.forEach((eq) => { %>
+          <tr>
+            <td>#<%= eq.id %></td>
+            <td><strong><%= eq.name %></strong></td>
+            <td><%= formatRupiah(eq.price_per_session) %></td>
+            <td><%= eq.stock %> unit</td>
+            <td>
+              <div class="action-group">
+                <a href="/admin/equipments/<%= eq.id %>/edit" class="btn btn-outline btn-sm">Edit</a>
+                <form action="/admin/equipments/<%= eq.id %>/delete" method="POST" onsubmit="return confirm('Hapus alat ini?');">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,48 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <h1><%= studio ? 'Edit Studio' : 'Tambah Studio' %></h1>
+  <a href="/admin/studios" class="btn btn-outline">Kembali</a>
+</div>
+
+<form action="<%= formAction %>" method="POST" class="card form-stack form-narrow">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="form-group">
+    <label for="name">Nama Studio</label>
+    <input type="text" id="name" name="name" value="<%= studio ? studio.name : '' %>" required>
+  </div>
+
+  <div class="form-group">
+    <label for="description">Deskripsi</label>
+    <textarea id="description" name="description" rows="3"><%= studio && studio.description ? studio.description : '' %></textarea>
+  </div>
+
+  <div class="form-group">
+    <label for="facilities">Alat Bawaan di Ruangan (pisahkan dengan koma)</label>
+    <textarea id="facilities" name="facilities" rows="2" placeholder="Contoh: 1x Drum Set, 2x Amplifier Gitar, 1x Amplifier Bass, 2x Mic Kabel"><%= studio && studio.facilities ? studio.facilities : '' %></textarea>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="capacity">Kapasitas (Orang)</label>
+      <input type="number" id="capacity" name="capacity" min="1" value="<%= studio ? studio.capacity : 4 %>" required>
+    </div>
+
+    <div class="form-group">
+      <label for="price_per_hour">Harga per Jam (Rp)</label>
+      <input type="number" id="price_per_hour" name="price_per_hour" min="0" step="1000" value="<%= studio ? Number(studio.price_per_hour) : 150000 %>" required>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="active" <%= !studio || studio.status === 'active' ? 'selected' : '' %>>active</option>
+      <option value="inactive" <%= studio && studio.status === 'inactive' ? 'selected' : '' %>>inactive</option>
+    </select>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Simpan Studio</button>
+</form>
+
+<%- include('../partials/footer') %>

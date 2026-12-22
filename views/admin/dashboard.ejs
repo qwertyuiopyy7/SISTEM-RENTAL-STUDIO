@@ -1,0 +1,109 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <div>
+    <h1>Dashboard Admin</h1>
+    <p class="subtitle">Ringkasan operasional rental studio musik.</p>
+  </div>
+  <div class="btn-group">
+    <a href="/admin/studios" class="btn btn-outline">Kelola Studio</a>
+    <a href="/admin/equipments" class="btn btn-outline">Kelola Alat</a>
+    <a href="/admin/bookings" class="btn btn-primary">Kelola Booking</a>
+  </div>
+</div>
+
+<section class="stats-grid">
+  <div class="card stat-card">
+    <span class="stat-label">Total Booking</span>
+    <strong class="stat-value"><%= stats.totalBookings %></strong>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Booking Hari Ini</span>
+    <strong class="stat-value"><%= stats.todayBookings %></strong>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Total Pendapatan (Paid)</span>
+    <strong class="stat-value accent"><%= formatRupiah(stats.totalRevenue) %></strong>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Jumlah Studio</span>
+    <strong class="stat-value"><%= stats.totalStudios %></strong>
+  </div>
+</section>
+
+<section class="section-block charts-grid" id="dashboardCharts" data-charts="<%= JSON.stringify(charts) %>">
+  <div class="card chart-card chart-wide">
+    <div class="chart-header">
+      <div>
+        <h2>Tren Booking &amp; Pendapatan Harian</h2>
+        <p class="subtitle">Jumlah booking dan pendapatan lunas (paid) per tanggal.</p>
+      </div>
+    </div>
+    <div id="dailyChart" class="chart-container"></div>
+  </div>
+
+  <div class="card chart-card">
+    <div class="chart-header">
+      <div>
+        <h2>Distribusi Status Booking</h2>
+        <p class="subtitle">Proporsi status seluruh pesanan.</p>
+      </div>
+    </div>
+    <div id="statusChart" class="chart-container"></div>
+  </div>
+
+  <div class="card chart-card">
+    <div class="chart-header">
+      <div>
+        <h2>Performa Studio</h2>
+        <p class="subtitle">Total booking &amp; pendapatan per ruangan.</p>
+      </div>
+    </div>
+    <div id="studioChart" class="chart-container"></div>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="page-header">
+    <h2>Booking Terbaru</h2>
+    <a href="/admin/bookings" class="btn btn-outline btn-sm">Lihat Semua</a>
+  </div>
+
+  <% if (recentBookings.length === 0) { %>
+    <div class="card empty-state">
+      <p>Belum ada data booking.</p>
+    </div>
+  <% } else { %>
+    <div class="card table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>#ID</th>
+            <th>Pelanggan</th>
+            <th>Studio</th>
+            <th>Tanggal &amp; Jam</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Pembayaran</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recentBookings.forEach((b) => { %>
+            <tr>
+              <td>#<%= b.id %></td>
+              <td><%= b.customer_name %></td>
+              <td><%= b.studio_name %></td>
+              <td><%= b.booking_date %> (<%= b.start_time.slice(0, 5) %> - <%= b.end_time.slice(0, 5) %>)</td>
+              <td><%= formatRupiah(b.total_price) %></td>
+              <td><span class="badge badge-<%= b.status %>"><%= b.status %></span></td>
+              <td><span class="badge badge-<%= b.payment_status %>"><%= b.payment_status %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<script src="/js/dashboard-charts.js"></script>
+<%- include('../partials/footer') %>

@@ -1,0 +1,163 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <div>
+    <h1>Kelola Booking</h1>
+    <p class="subtitle">Konfirmasi jadwal, selesaikan sesi, dan tandai pembayaran lunas.</p>
+  </div>
+</div>
+
+<form action="/admin/bookings" method="GET" class="card filter-grid">
+  <div class="form-group">
+    <label for="q">Cari Pelanggan / #ID</label>
+    <input type="text" id="q" name="q" placeholder="Nama, email, atau #ID" value="<%= filters.q %>">
+  </div>
+
+  <div class="form-group">
+    <label for="studio_id">Studio</label>
+    <select id="studio_id" name="studio_id">
+      <option value="">Semua Studio</option>
+      <% studios.forEach((st) => { %>
+        <option value="<%= st.id %>" <%= String(filters.studio_id) === String(st.id) ? 'selected' : '' %>><%= st.name %></option>
+      <% }) %>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="status">Status Sesi</label>
+    <select id="status" name="status">
+      <option value="">Semua Status</option>
+      <option value="pending" <%= filters.status === 'pending' ? 'selected' : '' %>>pending</option>
+      <option value="confirmed" <%= filters.status === 'confirmed' ? 'selected' : '' %>>confirmed</option>
+      <option value="completed" <%= filters.status === 'completed' ? 'selected' : '' %>>completed</option>
+      <option value="cancelled" <%= filters.status === 'cancelled' ? 'selected' : '' %>>cancelled</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="payment">Pembayaran</label>
+    <select id="payment" name="payment">
+      <option value="">Semua</option>
+      <option value="paid" <%= filters.payment === 'paid' ? 'selected' : '' %>>paid</option>
+      <option value="unpaid" <%= filters.payment === 'unpaid' ? 'selected' : '' %>>unpaid</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="date">Tanggal</label>
+    <input type="date" id="date" name="date" value="<%= filters.date %>">
+  </div>
+
+  <div class="form-group">
+    <label for="sort">Urutkan</label>
+    <select id="sort" name="sort">
+      <option value="schedule_desc" <%= filters.sort === 'schedule_desc' ? 'selected' : '' %>>Jadwal Terbaru</option>
+      <option value="schedule_asc" <%= filters.sort === 'schedule_asc' ? 'selected' : '' %>>Jadwal Terdekat</option>
+      <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Baru Dibuat</option>
+      <option value="total_desc" <%= filters.sort === 'total_desc' ? 'selected' : '' %>>Total Tertinggi</option>
+    </select>
+  </div>
+
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-primary">Terapkan Filter</button>
+    <a href="/admin/bookings" class="btn btn-outline">Reset</a>
+  </div>
+</form>
+
+<div class="filter-summary">
+  <span>Menampilkan <strong><%= summary.count %></strong> booking</span>
+  <span>Total Lunas (Paid): <strong class="text-success"><%= formatRupiah(summary.paidTotal) %></strong></span>
+  <span>Belum Dibayar (Unpaid): <strong class="text-warning"><%= formatRupiah(summary.unpaidTotal) %></strong></span>
+</div>
+
+<div class="card table-responsive">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>#ID</th>
+        <th>Pelanggan</th>
+        <th>Studio &amp; Jadwal</th>
+        <th>Alat</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th>Pembayaran</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (bookings.length === 0) { %>
+        <tr>
+          <td colspan="8" class="text-center text-muted">Tidak ada booking yang sesuai filter.</td>
+        </tr>
+      <% } else { %>
+        <% bookings.forEach((b) => { %>
+          <tr>
+            <td>#<%= b.id %></td>
+            <td>
+              <strong><%= b.customer_name %></strong>
+              <div class="text-muted small"><%= b.customer_email %></div>
+              <% if (b.customer_phone) { %>
+                <div class="text-muted small"><%= b.customer_phone %></div>
+              <% } %>
+            </td>
+            <td>
+              <strong><%= b.studio_name %></strong>
+              <div><%= b.booking_date %></div>
+              <small class="text-muted"><%= b.start_time.slice(0, 5) %> - <%= b.end_time.slice(0, 5) %> (<%= b.duration_hours %> jam)</small>
+            </td>
+            <td>
+              <% if (b.equipments && b.equipments.length > 0) { %>
+                <ul class="compact-list">
+                  <% b.equipments.forEach((eq) => { %>
+                    <li><%= eq.equipment_name %> &times; <%= eq.quantity %></li>
+                  <% }) %>
+                </ul>
+              <% } else { %>
+                <span class="text-muted">-</span>
+              <% } %>
+            </td>
+            <td><strong><%= formatRupiah(b.total_price) %></strong></td>
+            <td><span class="badge badge-<%= b.status %>"><%= b.status %></span></td>
+            <td><span class="badge badge-<%= b.payment_status %>"><%= b.payment_status %></span></td>
+            <td>
+              <div class="action-stack">
+                <% if (b.payment_status === 'unpaid' && b.status !== 'cancelled') { %>
+                  <form action="/admin/bookings/<%= b.id %>/pay" method="POST">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="btn btn-primary btn-sm">Tandai Paid</button>
+                  </form>
+                <% } %>
+
+                <% if (b.status === 'pending') { %>
+                  <form action="/admin/bookings/<%= b.id %>/status" method="POST">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="status" value="confirmed">
+                    <button type="submit" class="btn btn-outline btn-sm">Confirm</button>
+                  </form>
+                  <form action="/admin/bookings/<%= b.id %>/status" method="POST" onsubmit="return confirm('Batalkan booking #<%= b.id %>?');">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="status" value="cancelled">
+                    <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                  </form>
+                <% } else if (b.status === 'confirmed') { %>
+                  <form action="/admin/bookings/<%= b.id %>/status" method="POST">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="status" value="completed">
+                    <button type="submit" class="btn btn-success btn-sm">Complete</button>
+                  </form>
+                  <form action="/admin/bookings/<%= b.id %>/status" method="POST" onsubmit="return confirm('Batalkan booking #<%= b.id %>?');">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="status" value="cancelled">
+                    <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                  </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,71 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <div>
+    <h1>Riwayat Booking Saya</h1>
+    <p class="subtitle">Pantau status pemesanan dan pembayaran studio Anda.</p>
+  </div>
+  <a href="/bookings/new" class="btn btn-primary">+ Booking Baru</a>
+</div>
+
+<% if (bookings.length === 0) { %>
+  <div class="card empty-state">
+    <p>Anda belum memiliki riwayat booking.</p>
+    <a href="/studios" class="btn btn-primary">Lihat Daftar Studio</a>
+  </div>
+<% } else { %>
+  <div class="card table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#ID</th>
+          <th>Studio</th>
+          <th>Tanggal &amp; Waktu</th>
+          <th>Alat Tambahan</th>
+          <th>Total Biaya</th>
+          <th>Status</th>
+          <th>Pembayaran</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% bookings.forEach((b) => { %>
+          <tr>
+            <td>#<%= b.id %></td>
+            <td><strong><%= b.studio_name %></strong></td>
+            <td>
+              <%= b.booking_date %><br>
+              <small class="text-muted"><%= b.start_time.slice(0, 5) %> - <%= b.end_time.slice(0, 5) %> (<%= b.duration_hours %> jam)</small>
+            </td>
+            <td>
+              <% if (b.equipments && b.equipments.length > 0) { %>
+                <ul class="compact-list">
+                  <% b.equipments.forEach((eq) => { %>
+                    <li><%= eq.equipment_name %> &times; <%= eq.quantity %></li>
+                  <% }) %>
+                </ul>
+              <% } else { %>
+                <span class="text-muted">-</span>
+              <% } %>
+            </td>
+            <td><strong><%= formatRupiah(b.total_price) %></strong></td>
+            <td><span class="badge badge-<%= b.status %>"><%= b.status %></span></td>
+            <td><span class="badge badge-<%= b.payment_status %>"><%= b.payment_status %></span></td>
+            <td>
+              <% if (b.status === 'pending') { %>
+                <form action="/bookings/<%= b.id %>/cancel" method="POST" onsubmit="return confirm('Batalkan booking #<%= b.id %>?');">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="btn btn-danger btn-sm">Batalkan</button>
+                </form>
+              <% } else { %>
+                <span class="text-muted">-</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>
